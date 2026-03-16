@@ -9,9 +9,12 @@ interface DailyForecastProps {
 }
 
 export function DailyForecast({ items }: DailyForecastProps) {
+  // Ensure items is defined before processing
+  const safeItems = items || [];
+  
   // Extract min/max of the whole week to calculate the range bar width
-  const absoluteMin = Math.min(...items.map(i => i.tempMin));
-  const absoluteMax = Math.max(...items.map(i => i.tempMax));
+  const absoluteMin = safeItems.length ? Math.min(...safeItems.map(i => i.tempMin)) : 0;
+  const absoluteMax = safeItems.length ? Math.max(...safeItems.map(i => i.tempMax)) : 0;
   const range = absoluteMax - absoluteMin || 1;
 
   return (
@@ -27,7 +30,7 @@ export function DailyForecast({ items }: DailyForecastProps) {
       </div>
       
       <div className="flex flex-col gap-4">
-        {items.map((item, index) => {
+        {safeItems.map((item, index) => {
           const date = new Date(item.dt * 1000);
           const isToday = index === 0;
           
@@ -43,7 +46,7 @@ export function DailyForecast({ items }: DailyForecastProps) {
               
               <div className="flex flex-col items-center w-12">
                 <AnimatedWeatherIcon 
-                  condition={item.condition.main} 
+                  condition={item.condition?.main} 
                   className="w-8 h-8 group-hover:scale-110 transition-transform" 
                 />
                 {item.pop > 0.2 && (

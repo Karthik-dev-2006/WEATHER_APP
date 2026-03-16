@@ -67,7 +67,7 @@ export default function Home() {
   return (
     <div className="min-h-screen w-full relative overflow-hidden bg-gray-900">
       <WeatherBackground 
-        conditionCode={current?.condition.main} 
+        conditionCode={current?.condition?.main} 
         isDay={current ? current.dt > current.sunrise && current.dt < current.sunset : true} 
       />
       

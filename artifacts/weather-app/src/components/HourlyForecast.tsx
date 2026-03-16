@@ -12,7 +12,7 @@ interface HourlyForecastProps {
 
 export function HourlyForecast({ items, sunrise, sunset }: HourlyForecastProps) {
   // Only show next 24 hours
-  const displayItems = items.slice(0, 8); // typically 3-hour intervals, 8 items = 24h
+  const displayItems = (items || []).slice(0, 8); // typically 3-hour intervals, 8 items = 24h
 
   return (
     <motion.div 
@@ -38,7 +38,7 @@ export function HourlyForecast({ items, sunrise, sunset }: HourlyForecastProps) 
                 {isNow ? "Now" : format(date, "h a")}
               </span>
               <AnimatedWeatherIcon 
-                condition={item.condition.main} 
+                condition={item.condition?.main} 
                 isDay={isDay}
                 className="w-8 h-8"
               />
