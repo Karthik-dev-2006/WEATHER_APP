@@ -1,0 +1,13 @@
+packages:
+  "framer-motion": "For fluid page transitions and interactive element animations"
+  "date-fns": "For elegant date and time formatting"
+  "clsx": "For conditional tailwind class merging"
+  "tailwind-merge": "For conflict-free tailwind class merging"
+  "lucide-react": "For beautiful consistent iconography"
+
+images: []
+
+notes:
+  - "Assuming React Query hooks are exported from @workspace/api-client-react"
+  - "App relies on browser geolocation API to fetch initial coordinates"
+  - "If geolocation is denied, the app falls back to a default city"

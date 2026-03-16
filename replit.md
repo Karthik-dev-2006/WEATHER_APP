@@ -21,7 +21,8 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 ```text
 artifacts-monorepo/
 ├── artifacts/              # Deployable applications
-│   └── api-server/         # Express API server
+│   ├── api-server/         # Express API server
+│   └── weather-app/        # Weather web app (React + Vite)
 ├── lib/                    # Shared libraries
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks
@@ -57,10 +58,28 @@ Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` 
 - Entry: `src/index.ts` — reads `PORT`, starts Express
 - App setup: `src/app.ts` — mounts CORS, JSON/urlencoded parsing, routes at `/api`
 - Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /health` (full path: `/api/health`)
+- Weather routes: `src/routes/weather.ts` — `/api/weather/current`, `/api/weather/forecast`, `/api/weather/air-quality`
 - Depends on: `@workspace/db`, `@workspace/api-zod`
-- `pnpm --filter @workspace/api-server run dev` — run the dev server
-- `pnpm --filter @workspace/api-server run build` — production esbuild bundle (`dist/index.cjs`)
-- Build bundles an allowlist of deps (express, cors, pg, drizzle-orm, zod, etc.) and externalizes the rest
+- Requires: `OPENWEATHERMAP_API_KEY` secret
+
+### `artifacts/weather-app` (`@workspace/weather-app`)
+
+Apple-inspired Weather Dashboard — React + Vite SPA.
+
+- **previewPath**: `/` (root)
+- **Features**: geolocation, city search, current weather, hourly forecast (24h), 7-day daily forecast, weather details grid (wind, humidity, UV, visibility, feels like, pressure), air quality index, dynamic backgrounds, dark/light mode, animated icons, metric/imperial toggle
+- **Key files**:
+  - `src/pages/Home.tsx` — main page, orchestrates all data fetching
+  - `src/components/CurrentWeather.tsx` — large temperature card
+  - `src/components/HourlyForecast.tsx` — horizontal scroll hourly
+  - `src/components/DailyForecast.tsx` — 7-day cards
+  - `src/components/WeatherDetailsGrid.tsx` — detail cards grid
+  - `src/components/WeatherBackground.tsx` — dynamic gradient background
+  - `src/components/AnimatedWeatherIcon.tsx` — animated SVG weather icons
+  - `src/components/TopBar.tsx` — search + locate + units toggle
+  - `src/hooks/use-location.ts` — browser geolocation hook
+  - `src/lib/utils.ts` — temperature formatting, AQI labels
+- **Known**: OpenWeatherMap free tier API keys take up to 2 hours to activate after creation
 
 ### `lib/db` (`@workspace/db`)
 
@@ -68,11 +87,8 @@ Database layer using Drizzle ORM with PostgreSQL. Exports a Drizzle client insta
 
 - `src/index.ts` — creates a `Pool` + Drizzle instance, exports schema
 - `src/schema/index.ts` — barrel re-export of all models
-- `src/schema/<modelname>.ts` — table definitions with `drizzle-zod` insert schemas (no models definitions exist right now)
 - `drizzle.config.ts` — Drizzle Kit config (requires `DATABASE_URL`, automatically provided by Replit)
 - Exports: `.` (pool, db, schema), `./schema` (schema only)
-
-Production migrations are handled by Replit when publishing. In development, we just use `pnpm --filter @workspace/db run push`, and we fallback to `pnpm --filter @workspace/db run push-force`.
 
 ### `lib/api-spec` (`@workspace/api-spec`)
 
@@ -89,8 +105,8 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 
 ### `lib/api-client-react` (`@workspace/api-client-react`)
 
-Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
+Generated React Query hooks and fetch client from the OpenAPI spec.
 
 ### `scripts` (`@workspace/scripts`)
 
-Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
+Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`.

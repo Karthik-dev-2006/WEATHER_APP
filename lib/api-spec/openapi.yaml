@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Weather App API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: weather
+    description: Weather operations
 paths:
   /healthz:
     get:
@@ -24,6 +25,122 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /weather/current:
+    get:
+      operationId: getCurrentWeather
+      tags: [weather]
+      summary: Get current weather
+      description: Fetch current weather by lat/lon or city name
+      parameters:
+        - name: lat
+          in: query
+          schema:
+            type: number
+        - name: lon
+          in: query
+          schema:
+            type: number
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: units
+          in: query
+          schema:
+            type: string
+            default: metric
+      responses:
+        "200":
+          description: Current weather data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentWeather"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /weather/forecast:
+    get:
+      operationId: getForecast
+      tags: [weather]
+      summary: Get 5-day forecast
+      description: Fetch 5-day / 3-hour forecast by lat/lon or city name
+      parameters:
+        - name: lat
+          in: query
+          schema:
+            type: number
+        - name: lon
+          in: query
+          schema:
+            type: number
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: units
+          in: query
+          schema:
+            type: string
+            default: metric
+      responses:
+        "200":
+          description: Forecast data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForecastData"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /weather/air-quality:
+    get:
+      operationId: getAirQuality
+      tags: [weather]
+      summary: Get air quality index
+      description: Fetch current air quality by lat/lon
+      parameters:
+        - name: lat
+          in: query
+          required: true
+          schema:
+            type: number
+        - name: lon
+          in: query
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Air quality data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AirQuality"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +150,194 @@ components:
           type: string
       required:
         - status
-
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    WeatherCondition:
+      type: object
+      properties:
+        id:
+          type: number
+        main:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+      required:
+        - id
+        - main
+        - description
+        - icon
+    CurrentWeather:
+      type: object
+      properties:
+        city:
+          type: string
+        country:
+          type: string
+        lat:
+          type: number
+        lon:
+          type: number
+        temp:
+          type: number
+        feelsLike:
+          type: number
+        tempMin:
+          type: number
+        tempMax:
+          type: number
+        humidity:
+          type: number
+        pressure:
+          type: number
+        visibility:
+          type: number
+        windSpeed:
+          type: number
+        windDeg:
+          type: number
+        uvIndex:
+          type: number
+        condition:
+          $ref: "#/components/schemas/WeatherCondition"
+        sunrise:
+          type: number
+        sunset:
+          type: number
+        timezone:
+          type: number
+        dt:
+          type: number
+        units:
+          type: string
+      required:
+        - city
+        - country
+        - lat
+        - lon
+        - temp
+        - feelsLike
+        - tempMin
+        - tempMax
+        - humidity
+        - pressure
+        - visibility
+        - windSpeed
+        - windDeg
+        - uvIndex
+        - condition
+        - sunrise
+        - sunset
+        - timezone
+        - dt
+        - units
+    HourlyItem:
+      type: object
+      properties:
+        dt:
+          type: number
+        temp:
+          type: number
+        feelsLike:
+          type: number
+        humidity:
+          type: number
+        windSpeed:
+          type: number
+        condition:
+          $ref: "#/components/schemas/WeatherCondition"
+        pop:
+          type: number
+      required:
+        - dt
+        - temp
+        - feelsLike
+        - humidity
+        - windSpeed
+        - condition
+        - pop
+    DailyItem:
+      type: object
+      properties:
+        dt:
+          type: number
+        tempMin:
+          type: number
+        tempMax:
+          type: number
+        condition:
+          $ref: "#/components/schemas/WeatherCondition"
+        pop:
+          type: number
+        humidity:
+          type: number
+        windSpeed:
+          type: number
+      required:
+        - dt
+        - tempMin
+        - tempMax
+        - condition
+        - pop
+        - humidity
+        - windSpeed
+    ForecastData:
+      type: object
+      properties:
+        city:
+          type: string
+        country:
+          type: string
+        hourly:
+          type: array
+          items:
+            $ref: "#/components/schemas/HourlyItem"
+        daily:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyItem"
+        units:
+          type: string
+      required:
+        - city
+        - country
+        - hourly
+        - daily
+        - units
+    AirQuality:
+      type: object
+      properties:
+        aqi:
+          type: number
+        co:
+          type: number
+        no:
+          type: number
+        no2:
+          type: number
+        o3:
+          type: number
+        so2:
+          type: number
+        pm2_5:
+          type: number
+        pm10:
+          type: number
+        nh3:
+          type: number
+      required:
+        - aqi
+        - co
+        - no
+        - no2
+        - o3
+        - so2
+        - pm2_5
+        - pm10
+        - nh3
